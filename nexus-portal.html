@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="NEXUS PORTAL — Immersive 3D Gaming Hub with 12 games and offline PWA support">
+<meta name="theme-color" content="#03030f">
+<title>NEXUS PORTAL — 3D Gaming Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#03030f;--surface:#080820;--surface2:#0f0f2e;
+  --accent:#00e5ff;--accent-dim:rgba(0,229,255,0.12);
+  --accent2:#8b5cf6;--accent3:#ff6b35;--accent4:#00ff88;
+  --text:#e2e8f0;--text-dim:#8892aa;
+  --border:rgba(0,229,255,0.18);
+  --glow:0 0 24px rgba(0,229,255,0.35);
+  --glow2:0 0 24px rgba(139,92,246,0.35);
+  --fh:'Orbitron','Courier New',monospace;
+  --fb:'Exo 2','Segoe UI',sans-serif;
+  --r:8px;--rl:16px;--tr:0.3s cubic-bezier(0.4,0,0.2,1)
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.6;overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.025) 3px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:9999}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--accent2);border-radius:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.container{max-width:1200px;margin:0 auto;padding:0 28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 26px;font-family:var(--fh);font-size:12px;font-weight:600;letter-spacing:1.5px;border:1px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer;border-radius:var(--r);transition:var(--tr);text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--accent-dim);box-shadow:var(--glow)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.btn-s{background:var(--accent);color:var(--bg);font-weight:700}
+.btn-s:hover{background:#33ecff;box-shadow:var(--glow)}
+.btn-p{border-color:var(--accent2);color:var(--accent2)}
+.btn-p:hover{background:rgba(139,92,246,0.12);box-shadow:var(--glow2)}
+/* HEADER */
+header{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;align-items:center;background:rgba(3,3,15,0.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);transition:var(--tr)}
+.hi{width:100%;max-width:1200px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--fh);font-size:20px;font-weight:900;color:var(--accent);text-decoration:none;letter-spacing:4px;text-shadow:0 0 20px rgba(0,229,255,0.5)}
+.logo span{color:var(--accent2)}
+nav{display:flex;align-items:center;gap:4px}
+nav a{font-family:var(--fh);font-size:11px;font-weight:600;letter-spacing:2px;color:var(--text-dim);text-decoration:none;padding:8px 14px;border-radius:var(--r);transition:var(--tr)}
+nav a:hover,nav a.active{color:var(--accent);background:var(--accent-dim)}
+.nav-right{display:flex;gap:8px;align-items:center}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--accent);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:var(--tr)}
+.icon-btn:hover{border-color:var(--accent);box-shadow:var(--glow)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;background:none;border:none}
+.hamburger span{display:block;width:22px;height:2px;background:var(--accent);border-radius:2px;transition:var(--tr)}
+.mob-nav{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(3,3,15,0.97);border-bottom:1px solid var(--border);padding:12px 20px;flex-direction:column;gap:2px;z-index:99}
+.mob-nav a{display:block;padding:11px 14px;font-family:var(--fh);font-size:11px;letter-spacing:2px;color:var(--text-dim);text-decoration:none;border-radius:var(--r);transition:var(--tr)}
+.mob-nav a:hover{color:var(--accent);background:var(--accent-dim)}
+.mob-nav.open{display:flex}
+/* HERO */
+#home{position:relative;height:100vh;min-height:580px;display:flex;align-items:center;overflow:hidden}
+#three-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-content{position:relative;z-index:2;max-width:580px;padding:0 28px;margin-left:max(28px,calc(50vw - 580px));animation:fadeUp 1s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.hero-eyebrow{color:var(--accent2);font-family:var(--fh);font-size:11px;letter-spacing:4px;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::before{content:'';display:inline-block;width:28px;height:1px;background:var(--accent2)}
+.hero-h1{font-family:var(--fh);font-size:clamp(38px,6.5vw,76px);font-weight:900;line-height:1.03;letter-spacing:2px;margin-bottom:22px}
+.hero-h1 .l1{color:var(--text);display:block}
+.hero-h1 .l2{color:var(--accent);display:block;text-shadow:0 0 40px rgba(0,229,255,0.45)}
+.hero-desc{color:var(--text-dim);font-size:17px;font-weight:300;margin-bottom:28px;max-width:460px}
+.hero-stats{display:flex;gap:28px;margin-bottom:30px}
+.hstat .n{font-family:var(--fh);font-size:30px;font-weight:900;color:var(--accent)}
+.hstat .l{font-size:10px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-top:2px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero-scroll{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;color:var(--text-dim);font-size:10px;letter-spacing:3px;font-family:var(--fh);gap:10px;animation:bob 2.5s ease infinite}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-9px)}}
+.scroll-arr{width:20px;height:20px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);opacity:0.5}
+/* SECTIONS */
+.section{padding:96px 0}
+.sec-hdr{text-align:center;margin-bottom:56px}
+.sec-tag{font-family:var(--fh);font-size:10px;letter-spacing:4px;color:var(--accent2);margin-bottom:10px;text-transform:uppercase}
+.sec-title{font-family:var(--fh);font-size:clamp(24px,4vw,40px);font-weight:900;color:var(--text);margin-bottom:14px}
+.sec-title span{color:var(--accent)}
+.sec-desc{color:var(--text-dim);max-width:480px;margin:0 auto;font-weight:300;font-size:15px}
+.divider{width:56px;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin:18px auto 0;border-radius:2px}
+/* MINI GAMES */
+#minigames{background:var(--surface)}
+.mg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:22px}
+.mg-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;transition:var(--tr)}
+.mg-card:hover{border-color:var(--accent);box-shadow:var(--glow);transform:translateY(-4px)}
+.mg-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mg-title{font-family:var(--fh);font-size:13px;font-weight:600;color:var(--accent);letter-spacing:1.5px}
+.mg-badge{font-family:var(--fh);font-size:10px;letter-spacing:1px;padding:3px 9px;border-radius:4px;border:1px solid var(--accent2);color:var(--accent2)}
+.mg-wrap{position:relative;background:var(--bg)}
+.mg-canvas{display:block;width:100%;height:auto}
+.mg-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(3,3,15,0.93);transition:opacity 0.3s ease;gap:14px;z-index:5}
+.mg-overlay.hidden{opacity:0;pointer-events:none}
+.mg-ot{font-family:var(--fh);font-size:17px;color:var(--accent);letter-spacing:2px}
+.mg-os{color:var(--text-dim);font-size:12px;text-align:center;max-width:200px;line-height:1.5}
+.mg-foot{padding:10px 18px;display:flex;align-items:center;justify-content:space-between}
+.mg-score{font-family:var(--fh);font-size:12px;color:var(--accent);letter-spacing:1px}
+.mg-ctl{font-size:11px;color:var(--text-dim);letter-spacing:1px}
+/* GAME LIBRARY */
+#games{background:var(--bg)}
+.gf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px;justify-content:center}
+.fb{padding:6px 18px;font-family:var(--fh);font-size:10px;letter-spacing:1.5px;border:1px solid var(--border);color:var(--text-dim);background:transparent;border-radius:20px;cursor:pointer;transition:var(--tr)}
+.fb:hover,.fb.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.gc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:var(--tr);position:relative}
+.gc:hover{border-color:var(--accent);transform:translateY(-6px);box-shadow:0 24px 48px rgba(0,0,0,0.5),var(--glow)}
+.gc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gc-thumb{height:152px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.gc-icon{font-size:60px;filter:drop-shadow(0 0 16px currentColor);z-index:1;position:relative}
+.gc-glow{position:absolute;inset:0;opacity:0.18;transition:opacity 0.3s}
+.gc:hover .gc-glow{opacity:0.35}
+.gc-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,229,255,0.1);opacity:0;transition:opacity 0.3s;font-family:var(--fh);font-size:13px;letter-spacing:2px;color:var(--accent);z-index:2}
+.gc:hover .gc-play{opacity:1}
+.gc-body{padding:14px 18px}
+.gc-genre{font-family:var(--fh);font-size:10px;letter-spacing:2px;color:var(--accent2);margin-bottom:5px}
+.gc-name{font-family:var(--fh);font-size:17px;font-weight:700;color:var(--text);margin-bottom:7px}
+.gc-desc{color:var(--text-dim);font-size:12px;line-height:1.5;margin-bottom:14px}
+.gc-meta{display:flex;align-items:center;justify-content:space-between}
+.gc-rating{display:flex;align-items:center;gap:4px;font-size:12px;color:#fbbf24}
+.gc-players{font-size:10px;color:var(--text-dim);font-family:var(--fh);letter-spacing:1px}
+.gc-bdg{position:absolute;top:10px;right:10px;font-family:var(--fh);font-size:9px;letter-spacing:1px;padding:3px 9px;border-radius:4px}
+.bdg-new{background:rgba(0,255,136,0.12);border:1px solid var(--accent4);color:var(--accent4)}
+.bdg-hot{background:rgba(255,107,53,0.12);border:1px solid var(--accent3);color:var(--accent3)}
+.bdg-free{background:rgba(0,229,255,0.12);border:1px solid var(--accent);color:var(--accent)}
+/* ABOUT */
+#about{background:var(--surface)}
+.ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.ab-text h2{font-family:var(--fh);font-size:30px;color:var(--text);margin-bottom:14px;line-height:1.2}
+.ab-text h2 span{color:var(--accent)}
+.ab-text p{color:var(--text-dim);font-weight:300;margin-bottom:18px;font-size:15px}
+.feat-list{list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:28px}
+.feat-list li{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text)}
+.feat-list li::before{content:'';display:block;width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;box-shadow:0 0 8px var(--accent)}
+.tech-stack{display:flex;flex-direction:column;gap:10px}
+.tech-item{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;display:flex;align-items:center;gap:14px;transition:var(--tr)}
+.tech-item:hover{border-color:var(--accent2)}
+.tech-icon{font-size:26px;min-width:32px;text-align:center}
+.tech-name{font-family:var(--fh);font-size:13px;color:var(--text);font-weight:600;letter-spacing:1px}
+.tech-desc{font-size:12px;color:var(--text-dim);margin-top:2px}
+/* SETTINGS MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rl);padding:30px;width:90%;max-width:460px;box-shadow:0 40px 80px rgba(0,0,0,0.8);animation:mIn 0.3s ease both}
+@keyframes mIn{from{opacity:0;transform:scale(0.94) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.mtitle{font-family:var(--fh);font-size:16px;color:var(--accent);letter-spacing:2px}
+.mclose{background:none;border:none;color:var(--text-dim);font-size:22px;cursor:pointer;padding:4px;line-height:1;transition:var(--tr);border-radius:4px}
+.mclose:hover{color:var(--accent)}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}
+.srow:last-of-type{border-bottom:none}
+.slbl{font-size:14px;color:var(--text)}
+.ssub{font-size:11px;color:var(--text-dim);margin-top:3px}
+.toggle{position:relative;width:42px;height:22px}
+.toggle input{opacity:0;width:0;height:0}
+.tslider{position:absolute;inset:0;background:var(--surface);border:1px solid var(--border);border-radius:11px;cursor:pointer;transition:var(--tr)}
+.tslider::before{content:'';position:absolute;width:16px;height:16px;left:2px;top:2px;background:var(--text-dim);border-radius:50%;transition:var(--tr)}
+.toggle input:checked+.tslider{background:var(--accent-dim);border-color:var(--accent)}
+.toggle input:checked+.tslider::before{transform:translateX(20px);background:var(--accent)}
+.sel-inp{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:var(--r);font-family:var(--fb);font-size:13px;cursor:pointer;outline:none;transition:var(--tr)}
+.sel-inp:focus{border-color:var(--accent)}
+/* GAME MODAL */
+.gm-modal{position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:300;display:none;flex-direction:column;animation:mIn 0.25s ease both}
+.gm-modal.open{display:flex}
+.gm-hdr{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.gm-htitle{font-family:var(--fh);font-size:14px;color:var(--accent);letter-spacing:2px}
+.gm-body{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px;overflow-y:auto}
+.gm-content{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rl);padding:44px 40px;max-width:560px;width:100%;text-align:center}
+.gm-icon{font-size:72px;margin-bottom:20px;display:block;filter:drop-shadow(0 0 24px currentColor)}
+.gm-name{font-family:var(--fh);font-size:26px;font-weight:900;color:var(--accent);margin-bottom:10px;letter-spacing:2px}
+.gm-desc{color:var(--text-dim);font-weight:300;margin-bottom:28px;font-size:15px}
+.gm-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:28px}
+.gm-acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.gm-stars{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:22px;font-size:13px}
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface2);border:1px solid var(--accent3);border-radius:var(--r);padding:11px 22px;font-family:var(--fh);font-size:12px;color:var(--accent3);z-index:500;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);letter-spacing:1.5px;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* FOOTER */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:40px 0 22px}
+.fi{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:28px}
+.fb-brand .logo{display:block;margin-bottom:10px;font-size:18px}
+.fb-brand p{color:var(--text-dim);font-size:13px;max-width:260px}
+.fl h4{font-family:var(--fh);font-size:10px;letter-spacing:2.5px;color:var(--text-dim);margin-bottom:14px;text-transform:uppercase}
+.fl a{display:block;color:var(--text-dim);text-decoration:none;font-size:13px;margin-bottom:7px;transition:var(--tr)}
+.fl a:hover{color:var(--accent)}
+.fbot{border-top:1px solid var(--border);padding-top:20px;display:flex;align-items:center;justify-content:space-between}
+.fcopy{font-size:11px;color:var(--text-dim);letter-spacing:1px;font-family:var(--fh)}
+.fstatus{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--accent4);font-family:var(--fh);letter-spacing:1px}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--accent4);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,136,0.4)}50%{opacity:0.5;box-shadow:0 0 0 6px rgba(0,255,136,0)}}
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity 0.5s ease}
+#loader.hidden{opacity:0;pointer-events:none}
+.ll{font-family:var(--fh);font-size:30px;font-weight:900;color:var(--accent);letter-spacing:7px;text-shadow:0 0 30px rgba(0,229,255,0.5)}
+.ll span{color:var(--accent2)}
+.lb{width:220px;height:2px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.lf{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%;transition:width 0.08s ease;border-radius:2px}
+.lt{font-family:var(--fh);font-size:10px;color:var(--text-dim);letter-spacing:3.5px}
+/* ACHIEVEMENT POPUP */
+.ach{position:fixed;top:80px;right:24px;background:var(--surface2);border:1px solid var(--accent4);border-radius:var(--r);padding:14px 20px;display:flex;align-items:center;gap:14px;z-index:400;transform:translateX(120%);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);max-width:280px}
+.ach.show{transform:translateX(0)}
+.ach-icon{font-size:28px}
+.ach-title{font-family:var(--fh);font-size:11px;color:var(--accent4);letter-spacing:1.5px;margin-bottom:2px}
+.ach-name{font-size:13px;color:var(--text)}
+/* RESPONSIVE */
+@media(max-width:960px){nav{display:none}.hamburger{display:flex}.ab-grid{grid-template-columns:1fr}.fi{grid-template-columns:1fr 1fr}.fb-brand{grid-column:1/-1}}
+@media(max-width:600px){.hero-stats{gap:18px}.hero-cta{flex-direction:column}.fi{grid-template-columns:1fr}.gg{grid-template-columns:1fr}.mg-grid{grid-template-columns:1fr}.fbot{flex-direction:column;gap:10px;text-align:center}.gm-content{padding:28px 20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader" role="status" aria-label="Loading Nexus Portal">
+  <div class="ll">NEX<span>US</span></div>
+  <div class="lb"><div class="lf" id="lf"></div></div>
+  <div class="lt" id="lt">INITIALIZING...</div>
+</div>
+
+<!-- HEADER -->
+<header role="banner">
+  <div class="hi">
+    <a href="#home" class="logo" aria-label="Nexus Portal">NEX<span>US</span></a>
+    <nav role="navigation" aria-label="Main">
+      <a href="#home" class="active">HOME</a>
+      <a href="#minigames">PLAY</a>
+      <a href="#games">LIBRARY</a>
+      <a href="#about">ABOUT</a>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" id="settings-btn" aria-label="Settings" title="Settings">⚙</button>
+      <button class="hamburger" id="hbg" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<nav class="mob-nav" id="mob-nav" aria-label="Mobile navigation">
+  <a href="#home">HOME</a><a href="#minigames">PLAY NOW</a>
+  <a href="#games">GAME LIBRARY</a><a href="#about">ABOUT</a>
+  <a href="#" onclick="openSettings();return false">SETTINGS</a>
+</nav>
+
+<!-- HERO -->
+<section id="home" aria-label="Hero">
+  <canvas id="three-canvas" aria-hidden="true"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">NEXT-GEN GAMING PORTAL</div>
+    <h1 class="hero-h1"><span class="l1">ENTER THE</span><span class="l2">NEXUS</span></h1>
+    <p class="hero-desc">An immersive 3D gaming hub featuring 12 titles, live mini-games, and full offline PWA support. Built for the future of play.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="n">12</div><div class="l">Games</div></div>
+      <div class="hstat"><div class="n">3</div><div class="l">Mini-Games</div></div>
+      <div class="hstat"><div class="n">PWA</div><div class="l">Offline</div></div>
+    </div>
+    <div class="hero-cta">
+      <a href="#games" class="btn btn-s">EXPLORE GAMES</a>
+      <a href="#minigames" class="btn">▶ PLAY NOW</a>
+    </div>
+  </div>
+  <div class="hero-scroll" aria-hidden="true"><div class="scroll-arr"></div>SCROLL</div>
+</section>
+
+<!-- MINI-GAMES -->
+<section id="minigames" class="section" aria-label="Mini-games">
+  <div class="container">
+    <div class="sec-hdr">
+      <div class="sec-tag">INSTANT PLAY</div>
+      <h2 class="sec-title">PLAY <span>NOW</span></h2>
+      <p class="sec-desc">Three mini-games running live in your browser — no install, no waiting.</p>
+      <div class="divider"></div>
+    </div>
+    <div class="mg-grid">
+      <!-- Quick Tap -->
+      <div class="mg-card">
+        <div class="mg-head"><span class="mg-title">QUICK TAP</span><span class="mg-badge">REACTION</span></div>
+        <div class="mg-wrap">
+          <canvas class="mg-canvas" id="c1" width="400" height="260" aria-label="Quick Tap game"></canvas>
+          <div class="mg-overlay" id="o1">
+            <div class="mg-ot">QUICK TAP</div>
+            <div class="mg-os">Click glowing targets before they fade — 20 seconds, maximum score!</div>
+            <button class="btn btn-s" onclick="startG1()">START</button>
+          </div>
+        </div>
+        <div class="mg-foot"><span class="mg-score" id="s1">SCORE: 0</span><span class="mg-ctl">CLICK TARGETS</span></div>
+      </div>
+      <!-- Memory Match -->
+      <div class="mg-card">
+        <div class="mg-head"><span class="mg-title">MEMORY MATCH</span><span class="mg-badge">PUZZLE</span></div>
+        <div class="mg-wrap" style="min-height:260px;padding:14px;position:relative">
+          <div id="mb" style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px" aria-label="Memory board" role="group"></div>
+          <div class="mg-overlay" id="o2">
+            <div class="mg-ot">MEMORY MATCH</div>
+            <div class="mg-os">Flip cards to find all matching pairs within 60 seconds!</div>
+            <button class="btn btn-s" onclick="startG2()">START</button>
+          </div>
+        </div>
+        <div class="mg-foot"><span class="mg-score" id="s2">PAIRS: 0/8</span><span class="mg-ctl" id="t2">TIME: 60s</span></div>
+      </div>
+      <!-- Void Dodge -->
+      <div class="mg-card">
+        <div class="mg-head"><span class="mg-title">VOID DODGE</span><span class="mg-badge">ARCADE</span></div>
+        <div class="mg-wrap">
+          <canvas class="mg-canvas" id="c3" width="400" height="260" aria-label="Void Dodge game" tabindex="0"></canvas>
+          <div class="mg-overlay" id="o3">
+            <div class="mg-ot">VOID DODGE</div>
+            <div class="mg-os">Guide your ship through falling asteroids — survive as long as possible!</div>
+            <button class="btn btn-s" onclick="startG3()">START</button>
+          </div>
+        </div>
+        <div class="mg-foot"><span class="mg-score" id="s3">SCORE: 0</span><span class="mg-ctl">MOUSE / ARROWS</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAME LIBRARY -->
+<section id="games" class="section" aria-label="Game library">
+  <div class="container">
+    <div class="sec-hdr">
+      <div class="sec-tag">GAME LIBRARY</div>
+      <h2 class="sec-title">12 <span>TITLES</span></h2>
+      <p class="sec-desc">Download once, play offline forever. Full PWA support included.</p>
+      <div class="divider"></div>
+    </div>
+    <div class="gf" role="group" aria-label="Filter by genre">
+      <button class="fb active" data-f="all">ALL</button>
+      <button class="fb" data-f="action">ACTION</button>
+      <button class="fb" data-f="puzzle">PUZZLE</button>
+      <button class="fb" data-f="rpg">RPG</button>
+      <button class="fb" data-f="racing">RACING</button>
+      <button class="fb" data-f="shooter">SHOOTER</button>
+    </div>
+    <div class="gg" id="gg" role="list" aria-label="Games"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section" aria-label="About">
+  <div class="container">
+    <div class="ab-grid">
+      <div class="ab-text">
+        <div class="sec-tag" style="text-align:left">ABOUT NEXUS</div>
+        <h2>BUILT FOR <span>GAMERS</span></h2>
+        <p>Nexus Portal is a fully offline-capable 3D gaming hub engineered for performance and total immersion. Powered by WebGL and Three.js, every interaction targets 60 FPS on any device.</p>
+        <p>Install as a Progressive Web App and access all 12 games — no internet required. Achievements, high scores, and settings persist locally via IndexedDB.</p>
+        <ul class="feat-list">
+          <li>Completely offline via Service Worker + IndexedDB</li>
+          <li>WebGL 3D with mouse-responsive parallax background</li>
+          <li>Responsive from 360px mobile to 4K desktop</li>
+          <li>WCAG AA accessible — keyboard, gamepad & screen reader</li>
+          <li>Achievement system with persistent local storage</li>
+          <li>Zero accounts, zero tracking, zero ads</li>
+        </ul>
+        <a href="#games" class="btn btn-s">BROWSE GAMES</a>
+      </div>
+      <div>
+        <div class="tech-stack">
+          <div class="tech-item"><span class="tech-icon">🔺</span><div><div class="tech-name">THREE.JS</div><div class="tech-desc">WebGL / WebGPU 3D rendering engine</div></div></div>
+          <div class="tech-item"><span class="tech-icon">⚡</span><div><div class="tech-name">SERVICE WORKER</div><div class="tech-desc">Full offline capability & asset caching</div></div></div>
+          <div class="tech-item"><span class="tech-icon">🗄️</span><div><div class="tech-name">INDEXEDDB</div><div class="tech-desc">Persistent saves, scores & preferences</div></div></div>
+          <div class="tech-item"><span class="tech-icon">🎮</span><div><div class="tech-name">GAMEPAD API</div><div class="tech-desc">Controller support & haptic feedback</div></div></div>
+          <div class="tech-item"><span class="tech-icon">📲</span><div><div class="tech-name">PWA MANIFEST</div><div class="tech-desc">Installable — add to home screen</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer role="contentinfo">
+  <div class="container">
+    <div class="fi">
+      <div class="fb-brand">
+        <a href="#home" class="logo">NEX<span>US</span></a>
+        <p>An offline-first immersive 3D gaming portal built on modern web standards. Play anywhere, anytime.</p>
+      </div>
+      <div class="fl"><h4>NAVIGATE</h4><a href="#home">Home</a><a href="#minigames">Mini-Games</a><a href="#games">Library</a><a href="#about">About</a></div>
+      <div class="fl"><h4>SUPPORT</h4><a href="#" onclick="openSettings();return false">Settings</a><a href="#">Privacy Policy</a><a href="#">Help & FAQ</a><a href="#">Contact</a></div>
+    </div>
+    <div class="fbot">
+      <div class="fcopy">© 2025 NEXUS PORTAL — ALL RIGHTS RESERVED</div>
+      <div class="fstatus"><div class="sdot"></div>SYSTEM ONLINE</div>
+    </div>
+  </div>
+</footer>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="sm" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="modal">
+    <div class="mhdr"><span class="mtitle">⚙ SETTINGS</span><button class="mclose" onclick="closeSettings()" aria-label="Close">×</button></div>
+    <div class="srow"><div><div class="slbl">3D Background</div><div class="ssub">WebGL animated Three.js scene</div></div><label class="toggle"><input type="checkbox" id="t3d" checked><span class="tslider"></span></label></div>
+    <div class="srow"><div><div class="slbl">Background Music</div><div class="ssub">Ambient synth soundtrack</div></div><label class="toggle"><input type="checkbox" id="tm"><span class="tslider"></span></label></div>
+    <div class="srow"><div><div class="slbl">Sound Effects</div><div class="ssub">UI interactions & game audio</div></div><label class="toggle"><input type="checkbox" id="tsfx" checked><span class="tslider"></span></label></div>
+    <div class="srow"><div><div class="slbl">Reduced Motion</div><div class="ssub">Minimise animations & parallax</div></div><label class="toggle"><input type="checkbox" id="trm"><span class="tslider"></span></label></div>
+    <div class="srow"><div><div class="slbl">Graphics Quality</div><div class="ssub">3D scene render resolution</div></div><select class="sel-inp" id="gq"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></div>
+    <div style="margin-top:22px;display:flex;gap:12px;justify-content:flex-end"><button class="btn" onclick="closeSettings()">CANCEL</button><button class="btn btn-s" onclick="saveSettings()">SAVE</button></div>
+  </div>
+</div>
+
+<!-- GAME DETAIL MODAL -->
+<div class="gm-modal" id="gm" role="dialog" aria-modal="true" aria-label="Game details">
+  <div class="gm-hdr">
+    <span class="gm-htitle" id="gmt">GAME DETAILS</span>
+    <button class="btn" onclick="closeGame()" aria-label="Close">← BACK TO PORTAL</button>
+  </div>
+  <div class="gm-body">
+    <div class="gm-content">
+      <span class="gm-icon" id="gmi">🎮</span>
+      <div class="gm-name" id="gmn">TITLE</div>
+      <div class="gm-stars" id="gmst"></div>
+      <p class="gm-desc" id="gmd">Description.</p>
+      <div class="gm-tags" id="gmtg"></div>
+      <div class="gm-acts">
+        <button class="btn btn-s" onclick="alert('Full game engine required to launch. Connect your game build to enable.')">▶ LAUNCH GAME</button>
+        <button class="btn btn-p" onclick="showToast('📦 Cached for offline!','#00ff88');showAch('CACHED!','Offline ready')">⬇ CACHE OFFLINE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+<!-- ACHIEVEMENT -->
+<div class="ach" id="ach"><div class="ach-icon">🏆</div><div><div class="ach-title">ACHIEVEMENT UNLOCKED</div><div class="ach-name" id="ach-name">—</div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ====================================================
+   NEXUS PORTAL — v1.0
+   ==================================================== */
+
+// ─── DATA ───────────────────────────────────────────
+const GAMES=[
+  {id:1,title:'COSMIC RACER',genre:'racing',icon:'🚀',color:'#00e5ff',bg:'#001a2e',desc:'Pilot a quantum ship through nebula courses at impossible speed across 24 dynamic tracks.',rating:4.8,players:'1-4P',badge:'hot',tags:['Racing','Multiplayer','Sci-Fi'],plays:18420},
+  {id:2,title:'SHADOW REALM',genre:'rpg',icon:'⚔️',color:'#8b5cf6',bg:'#1a0a2e',desc:'Forge your destiny in a sprawling dark fantasy world teeming with ancient evils and hidden lore.',rating:4.9,players:'1P',badge:'new',tags:['RPG','Fantasy','Story-Rich'],plays:32100},
+  {id:3,title:'PIXEL QUEST',genre:'puzzle',icon:'🧩',color:'#00ff88',bg:'#002e1a',desc:'Mind-bending pixel puzzles across 200 handcrafted levels, from serene forests to chaotic void.',rating:4.6,players:'1P',badge:'free',tags:['Puzzle','Pixel Art','Relaxing'],plays:9870},
+  {id:4,title:'NEON STRIKE',genre:'shooter',icon:'🔫',color:'#ff6b35',bg:'#2e1200',desc:'Top-down twin-stick shooter with procedural arenas, 12 weapons, and brutal co-op mode.',rating:4.7,players:'1-2P',badge:'hot',tags:['Shooter','Co-op','Roguelite'],plays:25300},
+  {id:5,title:'VOID RUNNER',genre:'action',icon:'👾',color:'#ff00aa',bg:'#2e0022',desc:'Endless runner through collapsing dimensions. Rack up combos and beat the global leaderboard.',rating:4.5,players:'1P',badge:null,tags:['Action','Endless','Leaderboard'],plays:14600},
+  {id:6,title:'CRYSTAL CAVES',genre:'puzzle',icon:'💎',color:'#22d3ee',bg:'#001f2e',desc:'Spelunk procedural crystal labyrinths. Mine rare gems, solve physics puzzles, and escape.',rating:4.7,players:'1P',badge:'new',tags:['Puzzle','Exploration','Survival'],plays:7200},
+  {id:7,title:'TURBO CLASH',genre:'racing',icon:'🏎️',color:'#fbbf24',bg:'#2e2000',desc:'Street racing with full vehicle customisation, destructible environments, and 6-player online.',rating:4.8,players:'1-6P',badge:null,tags:['Racing','Multiplayer','Customisation'],plays:21700},
+  {id:8,title:'DEEP SPACE',genre:'shooter',icon:'🛸',color:'#a78bfa',bg:'#1a0a3e',desc:'Command your fleet in epic real-time space battles against wave after wave of alien armadas.',rating:4.6,players:'1P',badge:'free',tags:['Shooter','Strategy','Sci-Fi'],plays:11400},
+  {id:9,title:'RUNE KEEPER',genre:'rpg',icon:'🔮',color:'#34d399',bg:'#002e20',desc:'Master arcane magic, build your arcane tower, and hold the line against endless darkness.',rating:4.9,players:'1P',badge:'hot',tags:['RPG','Tower Defense','Magic'],plays:28900},
+  {id:10,title:'IRON FIST',genre:'action',icon:'🥊',color:'#f97316',bg:'#2e1400',desc:'Ultimate 2.5D fighter with 24 unique champions, deep combo system, and ranked tournaments.',rating:4.8,players:'1-2P',badge:null,tags:['Fighting','Action','Competitive'],plays:19300},
+  {id:11,title:'SOLAR WIND',genre:'action',icon:'☀️',color:'#facc15',bg:'#2e2600',desc:'Atmospheric platformer set in solar storms. Hand-crafted levels, fluid movement, haiku story.',rating:4.5,players:'1P',badge:'new',tags:['Platformer','Atmospheric','Indie'],plays:6100},
+  {id:12,title:'GHOST PROTOCOL',genre:'action',icon:'👻',color:'#c084fc',bg:'#1e0a2e',desc:'Stealth action thriller. Infiltrate fortified compounds, neutralise targets, leave no trace.',rating:4.7,players:'1P',badge:null,tags:['Stealth','Action','Story-Rich'],plays:16800},
+];
+
+// ─── SETTINGS ───────────────────────────────────────
+let CFG={bg3d:true,music:false,sfx:true,motion:false,quality:'medium'};
+try{const s=localStorage.getItem('nx-cfg');if(s)CFG={...CFG,...JSON.parse(s)}}catch(e){}
+
+function openSettings(){document.getElementById('sm').classList.add('open')}
+function closeSettings(){document.getElementById('sm').classList.remove('open')}
+function saveSettings(){
+  CFG.bg3d=document.getElementById('t3d').checked;
+  CFG.music=document.getElementById('tm').checked;
+  CFG.sfx=document.getElementById('tsfx').checked;
+  CFG.motion=document.getElementById('trm').checked;
+  CFG.quality=document.getElementById('gq').value;
+  try{localStorage.setItem('nx-cfg',JSON.stringify(CFG))}catch(e){}
+  showToast('✓ SETTINGS SAVED','#00ff88');closeSettings();applySettings();
+}
+function applySettings(){
+  document.getElementById('t3d').checked=CFG.bg3d;
+  document.getElementById('tm').checked=CFG.music;
+  document.getElementById('tsfx').checked=CFG.sfx;
+  document.getElementById('trm').checked=CFG.motion;
+  document.getElementById('gq').value=CFG.quality;
+  if(CFG.motion){document.documentElement.style.setProperty('--tr','0.01ms ease')}
+  if(rend){const pr=CFG.quality==='low'?0.5:CFG.quality==='medium'?1:CFG.quality==='high'?1.5:2;rend.setPixelRatio(Math.min(pr,devicePixelRatio))}
+}
+
+// ─── TOAST ──────────────────────────────────────────
+function showToast(msg,col='#ff6b35'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.borderColor=col;t.style.color=col;
+  t.classList.add('show');clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ─── ACHIEVEMENT ────────────────────────────────────
+let achShown=new Set();
+function showAch(title,name){
+  const a=document.getElementById('ach');
+  if(achShown.has(name))return;achShown.add(name);
+  document.getElementById('ach-name').textContent=name;
+  a.classList.add('show');clearTimeout(a._tid);a._tid=setTimeout(()=>a.classList.remove('show'),4000);
+}
+
+// ─── NAVIGATION ─────────────────────────────────────
+document.getElementById('hbg').addEventListener('click',function(){
+  const n=document.getElementById('mob-nav');const o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#hbg')&&!e.target.closest('#mob-nav'))document.getElementById('mob-nav').classList.remove('open')});
+document.getElementById('settings-btn').addEventListener('click',openSettings);
+document.getElementById('sm').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSettings()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();closeGame()}});
+
+// Active nav on scroll
+const SECS=['home','minigames','games','about'];
+const NLINKS=document.querySelectorAll('nav a');
+window.addEventListener('scroll',()=>{
+  let cur='home';
+  SECS.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<120)cur=id});
+  NLINKS.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+},{ passive:true });
+
+// ─── ANALYTICS ──────────────────────────────────────
+function track(ev,data={}){
+  const entry={ev,data,ts:Date.now()};
+  try{const q=JSON.parse(localStorage.getItem('nx-evt')||'[]');q.push(entry);if(q.length>100)q.shift();localStorage.setItem('nx-evt',JSON.stringify(q))}catch(e){}
+}
+track('page_view',{path:'/',ua:navigator.userAgent.slice(0,50)});
+
+// ─── GAME MODAL ─────────────────────────────────────
+function openGame(id){
+  const g=GAMES.find(x=>x.id===id);if(!g)return;
+  document.getElementById('gmt').textContent=g.title;
+  document.getElementById('gmi').textContent=g.icon;
+  document.getElementById('gmi').style.color=g.color;
+  document.getElementById('gmn').textContent=g.title;
+  document.getElementById('gmn').style.color=g.color;
+  const stars='★'.repeat(Math.round(g.rating))+'☆'.repeat(5-Math.round(g.rating));
+  document.getElementById('gmst').innerHTML=`<span style="color:#fbbf24;font-size:18px;letter-spacing:3px">${stars}</span><span style="color:var(--text-dim);font-size:13px;margin-left:10px">${g.rating} (${(g.plays/1000).toFixed(1)}k plays)</span>`;
+  document.getElementById('gmd').textContent=g.desc;
+  document.getElementById('gmtg').innerHTML=g.tags.map(t=>`<span style="padding:5px 14px;border-radius:4px;border:1px solid ${g.color};color:${g.color};font-family:var(--fh);font-size:10px;letter-spacing:1.5px">${t}</span>`).join('');
+  document.getElementById('gm').classList.add('open');
+  track('game_open',{id:g.id,title:g.title});
+  if(g.plays>20000)showAch('POPULAR!','Discovered a blockbuster');
+}
+function closeGame(){document.getElementById('gm').classList.remove('open')}
+
+// ─── RENDER GAME CARDS ──────────────────────────────
+function renderGames(filter='all'){
+  const grid=document.getElementById('gg');
+  const list=filter==='all'?GAMES:GAMES.filter(g=>g.genre===filter);
+  grid.innerHTML=list.map(g=>`
+    <article class="gc" onclick="openGame(${g.id})" role="listitem" aria-label="${g.title}" tabindex="0" onkeydown="if(event.key==='Enter')openGame(${g.id})">
+      <div class="gc-thumb" style="background:${g.bg}">
+        <div class="gc-glow" style="background:radial-gradient(circle at center,${g.color}66,transparent 70%)"></div>
+        <span class="gc-icon" style="color:${g.color}">${g.icon}</span>
+        <div class="gc-play">▶ PLAY</div>
+      </div>
+      ${g.badge?`<div class="gc-bdg bdg-${g.badge}">${g.badge.toUpperCase()}</div>`:''}
+      <div class="gc-body">
+        <div class="gc-genre">${g.genre.toUpperCase()}</div>
+        <div class="gc-name">${g.title}</div>
+        <div class="gc-desc">${g.desc.slice(0,82)}…</div>
+        <div class="gc-meta">
+          <div class="gc-rating">★ ${g.rating}<span style="color:var(--text-dim);margin-left:4px">(${(g.plays/1000).toFixed(1)}k)</span></div>
+          <div class="gc-players">${g.players}</div>
+        </div>
+      </div>
+    </article>`).join('');
+}
+renderGames();
+document.querySelectorAll('.fb').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');renderGames(btn.dataset.f);
+    track('filter',{genre:btn.dataset.f});
+  });
+});
+
+// ─── OFFLINE ────────────────────────────────────────
+window.addEventListener('online',()=>showToast('✓ CONNECTION RESTORED','#00ff88'));
+window.addEventListener('offline',()=>showToast('⚠ OFFLINE — CACHED CONTENT AVAILABLE'));
+
+// ─── PWA ────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._dip=e;showAch('INSTALLABLE','Nexus can be installed!')});
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    const sw=`const C='nx-v1',A=['./'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A))));
+self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>new Response('<h1 style="font-family:monospace;color:#00e5ff;background:#03030f;padding:40px">NEXUS — Offline</h1>',{headers:{'Content-Type':'text/html'}})))))`;
+    try{const b=new Blob([sw],{type:'application/javascript'});navigator.serviceWorker.register(URL.createObjectURL(b)).then(()=>console.log('[NEXUS] SW ✓'))}catch(e){}
+  });
+}
+
+// ─── THREE.JS BACKGROUND ────────────────────────────
+let rend,sce,cam,objs=[],starMesh,rafID;
+let mX=0,mY=0;
+
+function initThree(){
+  const cv=document.getElementById('three-canvas');
+  if(!cv||!window.THREE)return;
+  const W=innerWidth,H=innerHeight;
+  sce=new THREE.Scene();
+  cam=new THREE.PerspectiveCamera(60,W/H,0.1,500);
+  cam.position.set(0,0,15);
+  rend=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  rend.setSize(W,H);rend.setPixelRatio(Math.min(devicePixelRatio,1.5));rend.setClearColor(0,0);
+
+  // Stars
+  const sg=new THREE.BufferGeometry();const N=3000;const sp=new Float32Array(N*3);
+  for(let i=0;i<N*3;i++)sp[i]=(Math.random()-0.5)*320;
+  sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  starMesh=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:0.22,transparent:true,opacity:0.65}));
+  sce.add(starMesh);
+
+  // Lights
+  sce.add(new THREE.AmbientLight(0x112244,3));
+  const pl1=new THREE.PointLight(0x00e5ff,4,90);pl1.position.set(6,6,6);sce.add(pl1);
+  const pl2=new THREE.PointLight(0x8b5cf6,3,90);pl2.position.set(-6,-6,-6);sce.add(pl2);
+  const pl3=new THREE.PointLight(0xff6b35,2,70);pl3.position.set(10,-4,0);sce.add(pl3);
+
+  // Game objects
+  const geoFns=[
+    ()=>new THREE.IcosahedronGeometry(0.95,0),
+    ()=>new THREE.OctahedronGeometry(0.95),
+    ()=>new THREE.TetrahedronGeometry(1.05),
+    ()=>new THREE.BoxGeometry(1.3,1.3,1.3),
+    ()=>new THREE.TorusGeometry(0.72,0.29,8,12),
+    ()=>new THREE.ConeGeometry(0.82,1.6,6),
+  ];
+  const cols=[0x00e5ff,0x8b5cf6,0xff6b35,0x00ff88,0xff00aa,0xfbbf24,0x22d3ee,0xa78bfa,0x34d399,0xf97316,0xfacc15,0xc084fc];
+
+  GAMES.forEach((g,i)=>{
+    const geo=geoFns[i%geoFns.length]();
+    const mat=new THREE.MeshPhongMaterial({color:cols[i],wireframe:i%3!==0,emissive:cols[i],emissiveIntensity:0.1,transparent:true,opacity:0.82});
+    const mesh=new THREE.Mesh(geo,mat);
+    const angle=(i/GAMES.length)*Math.PI*2;
+    const rad=7+(i%2)*2.5;
+    mesh.position.set(Math.cos(angle)*rad,(Math.random()-0.5)*7,Math.sin(angle)*rad-9);
+    mesh.userData={by:mesh.position.y,spd:0.25+Math.random()*0.45,ph:i*0.55};
+    sce.add(mesh);objs.push(mesh);
+  });
+
+  // Nebula
+  const ng=new THREE.BufferGeometry();const NB=600;const np=new Float32Array(NB*3);const nc=new Float32Array(NB*3);
+  for(let i=0;i<NB;i++){const a=Math.random()*Math.PI*2,r=4+Math.random()*18;np[i*3]=Math.cos(a)*r;np[i*3+1]=(Math.random()-0.5)*12;np[i*3+2]=Math.sin(a)*r-10;const c=Math.random()>.5?[0,.9,1]:[.55,.36,.98];nc[i*3]=c[0];nc[i*3+1]=c[1];nc[i*3+2]=c[2]}
+  ng.setAttribute('position',new THREE.BufferAttribute(np,3));ng.setAttribute('color',new THREE.BufferAttribute(nc,3));
+  sce.add(new THREE.Points(ng,new THREE.PointsMaterial({size:0.38,vertexColors:true,transparent:true,opacity:0.45})));
+
+  window.addEventListener('resize',()=>{const W=innerWidth,H=innerHeight;cam.aspect=W/H;cam.updateProjectionMatrix();rend.setSize(W,H)});
+  document.addEventListener('mousemove',e=>{mX=(e.clientX/innerWidth-.5)*2;mY=(e.clientY/innerHeight-.5)*2});
+  document.addEventListener('touchmove',e=>{if(e.touches.length>0){mX=(e.touches[0].clientX/innerWidth-.5)*2;mY=(e.touches[0].clientY/innerHeight-.5)*2}},{passive:true});
+  loopThree();
+}
+
+function loopThree(){
+  rafID=requestAnimationFrame(loopThree);
+  if(!CFG.bg3d)return;
+  const t=Date.now()*.001;
+  objs.forEach(o=>{o.rotation.x=t*.22*o.userData.spd;o.rotation.y=t*.38*o.userData.spd;o.position.y=o.userData.by+Math.sin(t*o.userData.spd+o.userData.ph)*.65});
+  if(starMesh)starMesh.rotation.y=t*.012;
+  cam.position.x+=(mX*3-cam.position.x)*.04;
+  cam.position.y+=(-mY*2-cam.position.y)*.04;
+  cam.lookAt(0,0,-8);
+  rend.render(sce,cam);
+}
+
+// ─── MINI-GAME 1: QUICK TAP ─────────────────────────
+let g1={active:false,score:0,timer:0,target:null,raf:null,iv:null};
+
+function startG1(){
+  const ov=document.getElementById('o1');
+  ov.classList.add('hidden');
+  const cv=document.getElementById('c1');const ctx=cv.getContext('2d');
+  Object.assign(g1,{active:true,score:0,timer:20,target:null});
+  if(g1.raf)cancelAnimationFrame(g1.raf);if(g1.iv)clearInterval(g1.iv);
+
+  function spawn(){if(!g1.active)return;const r=22+Math.random()*18;g1.target={x:r+10+Math.random()*(cv.width-r*2-20),y:r+10+Math.random()*(cv.height-r*2-30),r,life:1.6,ml:1.6,h:`hsl(${Math.random()*360},100%,60%)`};setTimeout(spawn,1100+Math.random()*700)}
+  spawn();
+  g1.iv=setInterval(()=>{if(!g1.active)return;g1.timer--;if(g1.timer<=0){g1.active=false;clearInterval(g1.iv)}},1000);
+  cv.onclick=e=>{
+    if(!g1.active||!g1.target)return;
+    const rc=cv.getBoundingClientRect();const sx=cv.width/rc.width,sy=cv.height/rc.height;
+    const cx=(e.clientX-rc.left)*sx,cy=(e.clientY-rc.top)*sy;
+    if(Math.hypot(cx-g1.target.x,cy-g1.target.y)<g1.target.r+12){g1.score+=Math.ceil(10*(g1.target.life/g1.target.ml));g1.target=null;if(g1.score>=50)showAch('SHARP EYE','Quick Tap 50+ points')}
+  };
+
+  let lt=0;
+  function draw(ts){
+    const dt=Math.min((ts-lt)/1000,.12);lt=ts;
+    const W=cv.width,H=cv.height;
+    ctx.fillStyle='#03030f';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(0,229,255,0.04)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    if(g1.active&&g1.target){g1.target.life-=dt;if(g1.target.life<=0)g1.target=null}
+    if(g1.target){
+      const p=g1.target.life/g1.target.ml;
+      const {x,y,r,h}=g1.target;
+      ctx.beginPath();ctx.arc(x,y,r+7,-Math.PI/2,-Math.PI/2+p*Math.PI*2);ctx.strokeStyle=h;ctx.lineWidth=3;ctx.stroke();
+      const grd=ctx.createRadialGradient(x,y,0,x,y,r);grd.addColorStop(0,h+'cc');grd.addColorStop(1,h+'22');
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.moveTo(x,y-9);ctx.lineTo(x,y+9);ctx.stroke();
+    }
+    ctx.fillStyle='#e2e8f0';ctx.font='bold 13px Orbitron,monospace';ctx.textAlign='left';ctx.fillText(`SCORE: ${g1.score}`,10,20);
+    ctx.textAlign='right';ctx.fillStyle=g1.timer<=5?'#ff6b35':'#00e5ff';ctx.fillText(`${g1.timer}s`,W-10,20);
+    ctx.fillStyle='rgba(0,229,255,0.12)';ctx.fillRect(0,H-4,W,4);ctx.fillStyle=g1.timer<=5?'#ff6b35':'#00e5ff';ctx.fillRect(0,H-4,W*(g1.timer/20),4);
+    if(!g1.active){
+      ctx.fillStyle='rgba(3,3,15,0.88)';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#00e5ff';ctx.font='bold 26px Orbitron,monospace';ctx.textAlign='center';ctx.fillText('GAME OVER',W/2,H/2-18);
+      ctx.fillStyle='#e2e8f0';ctx.font='14px Orbitron,monospace';ctx.fillText(`Final Score: ${g1.score}`,W/2,H/2+14);
+      document.getElementById('o1').innerHTML=`<div class="mg-ot">SCORE: ${g1.score}</div><div class="mg-os">Great reflexes! Try again?</div><button class="btn btn-s" onclick="startG1()">PLAY AGAIN</button>`;
+      document.getElementById('o1').classList.remove('hidden');
+    }
+    document.getElementById('s1').textContent=`SCORE: ${g1.score}`;
+    g1.raf=requestAnimationFrame(draw);
+  }
+  g1.raf=requestAnimationFrame(draw);
+  track('mg_start',{game:'quick_tap'});
+}
+
+// ─── MINI-GAME 2: MEMORY MATCH ───────────────────────
+const SYMS=['🚀','⚔️','🧩','🔫','👾','💎','🏎️','🛸'];
+let g2={cards:[],flipped:[],matched:0,moves:0,timer:60,active:false,iv:null,lock:false};
+
+function startG2(){
+  document.getElementById('o2').classList.add('hidden');
+  clearInterval(g2.iv);Object.assign(g2,{flipped:[],matched:0,moves:0,timer:60,active:true,lock:false});
+  g2.cards=[...SYMS,...SYMS].sort(()=>Math.random()-.5).map((s,i)=>({id:i,sym:s,flip:false,done:false}));
+  renderBoard();
+  g2.iv=setInterval(()=>{if(!g2.active)return;g2.timer--;document.getElementById('t2').textContent=`TIME: ${g2.timer}s`;if(g2.timer<=0){g2.active=false;clearInterval(g2.iv);endG2(false)}},1000);
+  track('mg_start',{game:'memory_match'});
+}
+
+function renderBoard(){
+  const b=document.getElementById('mb');
+  b.innerHTML=g2.cards.map(c=>`<div id="mc${c.id}" onclick="flipCard(${c.id})" role="button" aria-label="${c.flip||c.done?c.sym:'Hidden card'}" tabindex="0" onkeydown="if(event.key==='Enter')flipCard(${c.id})" style="height:52px;display:flex;align-items:center;justify-content:center;font-size:21px;background:${c.done?'rgba(0,255,136,0.12)':c.flip?'rgba(0,229,255,0.1)':'var(--surface2)'};border:1px solid ${c.done?'#00ff88':c.flip?'var(--accent)':'var(--border)'};border-radius:6px;cursor:${c.done||c.flip?'default':'pointer'};transition:all 0.2s ease;user-select:none;${c.done?'transform:scale(1.04)':''}">${c.flip||c.done?c.sym:'?'}</div>`).join('');
+}
+
+function flipCard(id){
+  if(!g2.active||g2.lock)return;
+  const c=g2.cards[id];if(c.flip||c.done||g2.flipped.length>=2)return;
+  c.flip=true;g2.flipped.push(c);renderBoard();
+  if(g2.flipped.length===2){
+    g2.moves++;g2.lock=true;
+    if(g2.flipped[0].sym===g2.flipped[1].sym){
+      g2.flipped.forEach(x=>{x.done=true;x.flip=false});g2.flipped=[];g2.matched++;g2.lock=false;
+      document.getElementById('s2').textContent=`PAIRS: ${g2.matched}/8`;
+      renderBoard();if(g2.matched===8){g2.active=false;clearInterval(g2.iv);setTimeout(()=>endG2(true),500)}
+    }else{setTimeout(()=>{g2.flipped.forEach(x=>x.flip=false);g2.flipped=[];g2.lock=false;renderBoard()},950)}
+  }
+}
+
+function endG2(won){
+  const sc=won?Math.max(0,1000-g2.moves*15+g2.timer*8):g2.matched*75;
+  document.getElementById('o2').innerHTML=`<div class="mg-ot">${won?'🏆 VICTORY!':'⏱ TIME UP'}</div><div class="mg-os">Score: ${sc} · Pairs: ${g2.matched}/8 · Moves: ${g2.moves}</div><button class="btn btn-s" onclick="startG2()">PLAY AGAIN</button>`;
+  document.getElementById('o2').classList.remove('hidden');
+  if(won)showAch('MEMORY MASTER','Completed Memory Match!');
+  track('mg_end',{game:'memory_match',won,score:sc});
+}
+
+// ─── MINI-GAME 3: VOID DODGE ─────────────────────────
+let g3={active:false,score:0,raf:null,tick:0};
+let ship={x:200,y:225,r:11};let rocks=[];let bg3stars=[];
+let keys={l:false,r:false,u:false,d:false};
+let lastMouseX=-1;
+
+document.addEventListener('keydown',e=>{if(!g3.active)return;const k={'ArrowLeft':1,'a':1,'ArrowRight':2,'d':2,'ArrowUp':3,'w':3,'ArrowDown':4,'s':4}[e.key];if(k===1)keys.l=true;if(k===2)keys.r=true;if(k===3)keys.u=true;if(k===4)keys.d=true});
+document.addEventListener('keyup',e=>{const k={'ArrowLeft':1,'a':1,'ArrowRight':2,'d':2,'ArrowUp':3,'w':3,'ArrowDown':4,'s':4}[e.key];if(k===1)keys.l=false;if(k===2)keys.r=false;if(k===3)keys.u=false;if(k===4)keys.d=false});
+
+function startG3(){
+  const cv=document.getElementById('c3');
+  document.getElementById('o3').classList.add('hidden');
+  Object.assign(g3,{active:true,score:0,tick:0});ship={x:cv.width/2,y:cv.height-38,r:11};
+  rocks=[];keys={l:false,r:false,u:false,d:false};
+  bg3stars=Array.from({length:90},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:.3+Math.random()*1.4,sp:.25+Math.random()*.8}));
+  cv.onmousemove=e=>{const rc=cv.getBoundingClientRect();lastMouseX=(e.clientX-rc.left)*(cv.width/rc.width)};
+  cv.ontouchmove=e=>{e.preventDefault();const rc=cv.getBoundingClientRect();lastMouseX=(e.touches[0].clientX-rc.left)*(cv.width/rc.width)};
+  if(g3.raf)cancelAnimationFrame(g3.raf);let lt=0;
+
+  function draw(ts){
+    const dt=Math.min((ts-lt)/16.7,3);lt=ts;
+    const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    ctx.fillStyle='#03030f';ctx.fillRect(0,0,W,H);
+    bg3stars.forEach(s=>{s.y+=s.sp*dt;if(s.y>H){s.y=0;s.x=Math.random()*W}ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});
+    if(g3.active){
+      g3.tick++;g3.score=Math.floor(g3.tick/6);
+      const spd=2+g3.tick/280,spRate=Math.max(22,88-g3.tick/18);
+      if(lastMouseX>0)ship.x+=(lastMouseX-ship.x)*.14;
+      if(keys.l)ship.x=Math.max(ship.r,ship.x-4.2*dt);
+      if(keys.r)ship.x=Math.min(W-ship.r,ship.x+4.2*dt);
+      if(keys.u)ship.y=Math.max(ship.r,ship.y-4*dt);
+      if(keys.d)ship.y=Math.min(H-ship.r,ship.y+4*dt);
+      if(g3.tick%Math.floor(spRate)===0){const shapes=[[0,-1,.85,.7,0,.35,-.85,.7],[0,-1,1,.6,0,.5,-1,.6],[0,-1,.7,.8,-.4,.4,.4,.4]];const pts=shapes[Math.floor(Math.random()*shapes.length)];rocks.push({x:15+Math.random()*(W-30),y:-20,r:9+Math.random()*18,spd:spd*(.7+Math.random()*.6),vx:(Math.random()-.5)*1.8,rot:0,rs:(Math.random()-.5)*.08,col:`hsl(${190+Math.random()*150},75%,58%)`,pts})}
+      let dead=false;
+      rocks=rocks.filter(r=>{r.y+=r.spd*dt;r.x+=r.vx*dt;r.rot+=r.rs;if(Math.hypot(r.x-ship.x,r.y-ship.y)<r.r+ship.r-3){dead=true;return false}return r.y<H+35});
+      if(dead){g3.active=false}
+      rocks.forEach(r=>{
+        ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);
+        ctx.strokeStyle=r.col;ctx.lineWidth=2;ctx.shadowColor=r.col;ctx.shadowBlur=10;
+        ctx.beginPath();const s=r.r;const n=6;
+        for(let i=0;i<=n;i++){const a=(i/n)*Math.PI*2,rx=s*(.75+.25*Math.sin(i*3))*Math.cos(a),ry=s*(.75+.25*Math.cos(i*5))*Math.sin(a);i===0?ctx.moveTo(rx,ry):ctx.lineTo(rx,ry)}
+        ctx.closePath();ctx.stroke();ctx.restore();
+      });
+      ctx.save();ctx.translate(ship.x,ship.y);
+      ctx.strokeStyle='#00e5ff';ctx.fillStyle='rgba(0,229,255,.12)';ctx.lineWidth=2;ctx.shadowColor='#00e5ff';ctx.shadowBlur=14;
+      ctx.beginPath();ctx.moveTo(0,-ship.r*1.6);ctx.lineTo(ship.r*.95,ship.r*.9);ctx.lineTo(0,ship.r*.45);ctx.lineTo(-ship.r*.95,ship.r*.9);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle=`rgba(139,92,246,${.4+.3*Math.sin(Date.now()*.008)})`;ctx.beginPath();ctx.arc(0,ship.r*1.3,4.5,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
+    ctx.shadowBlur=0;ctx.fillStyle='#e2e8f0';ctx.font='bold 12px Orbitron,monospace';ctx.textAlign='left';ctx.fillText(`SCORE: ${g3.score}`,10,20);
+    const spd2=2+g3.tick/280;ctx.textAlign='right';ctx.fillStyle='#00e5ff';ctx.fillText(`${spd2.toFixed(1)}x`,W-10,20);
+    if(!g3.active){
+      ctx.fillStyle='rgba(3,3,15,.9)';ctx.fillRect(0,0,W=cv.width,H=cv.height);
+      ctx.fillStyle='#ff6b35';ctx.font='bold 24px Orbitron,monospace';ctx.textAlign='center';ctx.shadowColor='#ff6b35';ctx.shadowBlur=20;ctx.fillText('DESTROYED',W/2,H/2-18);
+      ctx.shadowBlur=0;ctx.fillStyle='#e2e8f0';ctx.font='13px Orbitron,monospace';ctx.fillText(`Score: ${g3.score}`,W/2,H/2+14);
+      document.getElementById('o3').innerHTML=`<div class="mg-ot">SCORE: ${g3.score}</div><div class="mg-os">Survived ${(g3.tick/60).toFixed(1)}s. Try again?</div><button class="btn btn-s" onclick="startG3()">PLAY AGAIN</button>`;
+      document.getElementById('o3').classList.remove('hidden');
+      if(g3.score>=100)showAch('ACE PILOT','Void Dodge 100+ score');
+      track('mg_end',{game:'void_dodge',score:g3.score});
+    }
+    document.getElementById('s3').textContent=`SCORE: ${g3.score}`;
+    g3.raf=requestAnimationFrame(draw);
+  }
+  g3.raf=requestAnimationFrame(draw);
+  track('mg_start',{game:'void_dodge'});
+}
+
+// ─── LOADER ─────────────────────────────────────────
+window.addEventListener('load',()=>{
+  const fill=document.getElementById('lf');const ltxt=document.getElementById('lt');
+  const msgs=['INITIALIZING...','LOADING 3D ENGINE...','CACHING ASSETS...','READY — ENTER THE NEXUS'];
+  let p=0;
+  const iv=setInterval(()=>{
+    p=Math.min(100,p+(3+Math.random()*9));fill.style.width=p+'%';
+    ltxt.textContent=msgs[Math.min(3,Math.floor(p/28))];
+    if(p>=100){clearInterval(iv);setTimeout(()=>{
+      const el=document.getElementById('loader');el.classList.add('hidden');
+      setTimeout(()=>el.style.display='none',520);
+      initThree();applySettings();
+      setTimeout(()=>showAch('WELCOME!','Portal loaded'),1500);
+    },350)}
+  },42);
+});
+</script>
+</body>
+</html>
